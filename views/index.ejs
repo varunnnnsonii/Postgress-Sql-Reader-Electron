@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Batch Viewer — Main</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    h1 {text-align: center;}
+    select, button { padding: 8px; margin-right: 8px; }
+    table { border-collapse: collapse; width: 100%; margin-top: 16px; }
+    th, td { border: 1px solid #ddd; padding: 8px; }
+    th { background: #f3f3f3; text-align: left; }
+    .controls { margin-top: 12px; }
+    .note { color: #666; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <h1>Batch Viewer</h1>
+
+  <form id="selectForm" method="GET" action="/">
+    <label for="batch_id">Choose batch:</label>
+    <select id="batch_id" name="batch_id" onchange="document.getElementById('selectForm').submit()">
+      <option value="">-- Select batches --</option>
+      <% batches.forEach(b => { %>
+        <option value="<%= b.batch_id %>" <%= String(selectedBatch) === String(b.batch_id) ? 'selected' : '' %>>
+          <%= b.batch_name %> — <%= fmt(b.start_time) %>
+        </option>
+      <% }) %>
+    </select>
+  </form>
+
+  <div class="controls">
+    <a href="/batch-report?batch_id=<%= selectedBatch %>"><button>Batch Report</button></a>
+    <a href="/audit-trail?batch_id=<%= selectedBatch %>"><button>Batchwise Audit Trail Report</button></a>
+    <a href="/alarm-report?batch_id=<%= selectedBatch %>"><button>Alarm Report</button></a>
+    <a href="/alarm-analysis?batch_id=<%= selectedBatch %>"><button>Alarm Analysis Report</button></a>
+  </div>
+
+  <p class="note">If no batch is selected and you click any button, the report pages will show an empty table (no batch selected).</p>
+
+  <h2>Batches</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Date_start</th>
+        <th>Batch</th>
+        <th>Date_stop</th>
+        <th>CurrentRecipe</th>
+        <th>CurrentUser</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% if (batches.length === 0) { %>
+        <tr><td colspan="5">No batches found</td></tr>
+      <% } else { %>
+        <% batches.forEach(b => { %>
+          <tr>
+            <td><%= fmt(b.start_time) %></td>
+            <td><%= b.batch_name %></td>
+            <td><%= fmt(b.end_time) %></td>
+            <td><%= b.current_recipe || '' %></td>
+            <td><%= b.current_user_name || '' %></td>
+          </tr>
+        <% }) %>
+      <% } %>
+    </tbody>
+  </table>
+</body>
+</html>

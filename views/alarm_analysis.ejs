@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Alarm Analysis</title>
+  <style>
+      .header-flex {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .header-flex h1 {
+    margin: 0;   /* Removes extra spacing */
+  }
+
+  .back-link img {
+    width: 32px;
+    height: 32px;
+    cursor: pointer;
+  }
+    body{ font-family: Arial; margin: 20px; }
+    h1 {text-align: center;}
+    table{ border-collapse: collapse; width: 100%; margin-top: 12px; }
+    th,td{ border: 1px solid #ddd; padding: 8px; }
+    th{ background:#f3f3f3 }
+    .small { font-size: 0.9rem; color: #666; }
+  </style>
+</head>
+<body>
+  <div class="header-flex">
+  
+   <a href="/?batch_id=<%= batch_id %>" class="back-link">
+    <img src="/assets/back.png" alt="Back">
+  </a>
+  <h1>Alarm Analysis</h1>
+  <a href="/print/alarm-analysis?batch_id=<%= batch_id %>" target="_blank">
+  <button>Print PDF</button>
+  </a>
+  
+
+</div>
+
+
+  <% if (!batch_id) { %>
+    <p class="empty">No batch selected. Please select a batch on the main page.</p>
+  <% } else { %>
+    <% if (batchMeta) { %>
+      <h3><%= batchMeta.batch_name %> — <%= fmt(batchMeta.start_time) %> to <%= fmt(batchMeta.end_time) %></h3>
+    <% } %>
+  <% } %>
+
+  <table>
+    <thead>
+      <tr>
+        <th>date</th>
+        <th>runtime (h)</th>
+        <th>runtime (m)</th>
+        <th>runtime (s)</th>
+        <th>stoptime (h)</th>
+        <th>stoptime (m)</th>
+        <th>stoptime (s)</th>
+        <th>warnings</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% if (!rows || rows.length === 0) { %>
+        <tr><td colspan="8">No analysis data for this batch.</td></tr>
+      <% } else { %>
+        <% rows.forEach(r => { %>
+          <tr>
+            <td><%= fmt(r.analysis_date) %></td>
+            <td class="small"><%= r.runtime_hours %></td>
+            <td class="small"><%= r.runtime_minutes %></td>
+            <td class="small"><%= r.runtime_seconds %></td>
+            <td class="small"><%= r.stoptime_hours %></td>
+            <td class="small"><%= r.stoptime_minutes %></td>
+            <td class="small"><%= r.stoptime_seconds %></td>
+            <td class="small"><%= r.warning_count %></td>
+          </tr>
+        <% }) %>
+      <% } %>
+    </tbody>
+  </table>
+</body>
+</html>
